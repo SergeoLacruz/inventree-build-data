@@ -6,6 +6,7 @@ from build.models import Build
 from plugin import InvenTreePlugin
 from plugin.mixins import PanelMixin, SettingsMixin, UrlsMixin, ReportMixin
 from company.models import Company, Contact
+from stock.models import StockLocation, StockItem
 from users.models import check_user_role
 from inventree_build_data.version import PLUGIN_VERSION
 
@@ -99,6 +100,12 @@ class BuildOrderData(PanelMixin, SettingsMixin, InvenTreePlugin, UrlsMixin, Repo
             self.customer_company = Company.objects.get(pk=customer_pk)
             self.all_customer_contacts = Contact.objects.filter(company=customer_pk)
 
+            self.all_mfg_boxes = []
+            all_stocklocation = StockLocation.objects.all()
+            for bla in all_stocklocation:
+                if bla.name[0:3] == 'BOX':
+                    self.all_mfg_boxes.append({'pk': bla.pk, 'name': bla.name})
+  
             # Select the attachments. Wo dont do anything with them so far.
             for p in build.attachments.all():
                 print('Name:', p.comment)
@@ -130,6 +137,10 @@ class BuildOrderData(PanelMixin, SettingsMixin, InvenTreePlugin, UrlsMixin, Repo
                 self.build_data['sample_approval'] = build.metadata['sample_approval']
             except Exception:
                 print('error sample_approval')
+            try:
+                self.build_data['material_box'] = build.metadata['material_box']
+            except Exception:
+                print('error material_box')
 
             has_permission = (check_user_role(view.request.user, 'build', 'change')
                               or check_user_role(view.request.user, 'build', 'delete')
@@ -198,6 +209,12 @@ class BuildOrderData(PanelMixin, SettingsMixin, InvenTreePlugin, UrlsMixin, Repo
         except Exception:
             pass
         self.build_data['customer_contact'] = Contact.objects.get(pk=model_instance.metadata['customer_contact'])
+
+
+        box = StockLocation.objects.get(pk=model_instance.metadata['material_box'])
+        self.all_stockitems = StockItem.objects.filter(location=box)
+
+
         self.build_data['material_provisioning'] = model_instance.metadata['material_provisioning']
         self.build_data['sample_approval'] = model_instance.metadata['sample_approval']
         customer_pk = int(self.get_setting('MY_PK'))
