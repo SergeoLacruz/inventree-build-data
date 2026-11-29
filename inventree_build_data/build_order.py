@@ -51,6 +51,11 @@ class BuildOrderData(PanelMixin, SettingsMixin, InvenTreePlugin, UrlsMixin, Repo
             'description': 'Place here the PK of the parameter used for dual side assembly',
             'model': 'part.partparametertemplate',
         },
+        'MFG_BOX_PREFIX': {
+            'name': 'Manufacturing boxes start with...',
+            'description': 'The first three letters of stocklocations for build orders',
+            'default': 'BOX',
+        },
     }
 
 # Create some help
@@ -102,9 +107,10 @@ class BuildOrderData(PanelMixin, SettingsMixin, InvenTreePlugin, UrlsMixin, Repo
 
             self.all_mfg_boxes = []
             all_stocklocation = StockLocation.objects.all()
-            for bla in all_stocklocation:
-                if bla.name[0:3] == 'BOX':
-                    self.all_mfg_boxes.append({'pk': bla.pk, 'name': bla.name})
+            prefix = self.get_setting('MFG_BOX_PREFIX')
+            for sl in all_stocklocation:
+                if sl.name[0:3] == prefix:
+                    self.all_mfg_boxes.append({'pk': sl.pk, 'name': sl.name})
   
             # Select the attachments. Wo dont do anything with them so far.
             for p in build.attachments.all():
