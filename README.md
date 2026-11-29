@@ -38,6 +38,9 @@ These data is stored in the metadata area of the build when the Save button is p
 When the panel is initialized all data is loaded from the metadata field and available
 for panel and report. So the panel always shows the actual data when it is displayed.
 
+A material box for the build can be assigned to the build data. The selection drop down is
+limited to stock locations that start with a certain prefix e.g. BOX.
+
 All parameters are exported to the report context using the report mixin. So a report can be
 created. A simple report template is provided for a request for quotation that can be sent out
 to the external partner.
@@ -54,3 +57,6 @@ RFQ report.
 
 ### PK of parameters
 Select here your parameters for the bare PCB.
+
+### MFG Box Prefix
+The first three letters of stocklocation names that are used for the external factory
